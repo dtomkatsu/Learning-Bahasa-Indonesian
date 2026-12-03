@@ -84,6 +84,56 @@ lupa
 pikir
 panggil
 
+# --- more everyday verbs
+jemput
+antar
+ajak
+ganti
+pesan
+pilih
+simpan
+mulai
+kembali
+balik
+isi
+jual
+buang
+pindah
+potong
+urus
+suruh
+rasa
+pegang
+angkat
+belajar
+bicara
+kenal
+hilang
+jatuh
+mati
+nyalakan
+lari
+jaga
+kumpul
+ulang
+hitung
+catat
+menulis
+antri
+jajan
+goreng
+siram
+sapu
+lipat
+jemur
+dandan
+tinggalkan
+rusak
+tarik
+sayang
+rindu
+yakin
+
 # --- question words
 Di mana…?
 gimana
