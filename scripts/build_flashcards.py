@@ -37,6 +37,7 @@ from pathlib import Path
 
 from _boost_js import BOOST_JS
 from _rhythm_tip import RHYTHM_TIP_TEXT
+from _priority import load_priority
 from _srs_js import SRS_JS
 from _sync_js import SYNC_JS
 from _record_js import REC_JS
@@ -365,6 +366,7 @@ const SRS_KEY = 'bahasa:flashcards:fsrs:v1';
 const LEGACY_KEYS = ['bahasa:flashcards:v1', 'bahasa:flashcards:srs:v1'];
 
 let srs = srsMigrateLegacy(SRS_KEY, LEGACY_KEYS);
+if (srsMigrateAliases(srs, '')) srsSave(SRS_KEY, srs);
 
 // The deck isn't just BUILTIN_DECK: removed cards are tombstoned out and
 // custom cards are layered in (a custom card with the same front as a
@@ -488,7 +490,7 @@ function refreshDeck() {
 
 // Pull any progress made on another device, then refresh what's on screen.
 syncRemoteAutoPull(() => {
-  srs = srsLoad(SRS_KEY);
+  srs = srsLoadMigrated(SRS_KEY, '');
   refreshDeck();
 }, setSyncState);
 
@@ -1460,6 +1462,10 @@ def load_decks():
             continue
         seen.add(r["front"])
         deduped.append(r)
+    ranks = load_priority({r["front"] for r in deduped})
+    for r in deduped:
+        if r["front"] in ranks:
+            r["rank"] = ranks[r["front"]]
     return deduped
 
 

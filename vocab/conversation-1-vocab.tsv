@@ -5,7 +5,7 @@ loh / lho	mild surprise, "you know"	particle	Loh, kok kamu sudah pulang?	Huh, ho
 nih	here — draws attention to something close	particle	Nih, buat kamu.	Here, this is for you.
 kok	how come? — surprise or mild complaint	particle	Kok kamu tahu?	How do you know that?
 deh	softening a suggestion / conceding a point	particle	Ya sudah deh, ikut saja.	Fine then, just come along.
-gitu / begitu	like that — trails off a sentence	particle	Jangan gitu sama adikmu.	Don't be like that with your little brother.
+gitu / begitu	like that / so — casual "gitu" is a constant filler and trails off sentences	particle,demonstrative	Jangan gitu sama adikmu.	Don't be like that with your little brother.
 banget	very / so — intensifier	particle	Enak banget masakannya!	The food is so good!
 mendingan	better off, rather — for comparing options	particle	Mendingan kita naik ojek daripada jalan kaki.	We're better off taking an ojek than walking.
 entar	colloquial for "nanti" — later	particle	Entar dulu, saya belum siap.	Hold on a sec, I'm not ready yet.
@@ -14,7 +14,7 @@ atuh	Sundanese softener/emphasis particle, no direct translation	particle_sundan
 mah	Sundanese topic marker, roughly "as for..."	particle_sundanese	Saya mah nggak ikut, capek.	Me, I'm not coming — I'm tired.
 udah	colloquial "sudah" — already	grammar	Udah, jangan dipikirin lagi.	Enough, stop thinking about it.
 belum	not yet	grammar	Saya belum makan dari pagi.	I haven't eaten since this morning.
-nggak / enggak	colloquial "tidak" — not, no	grammar	Aku nggak bisa datang besok.	I can't come tomorrow.
+nggak / enggak	no / not — the everyday spoken form of "tidak"	grammar	Aku nggak bisa datang besok.	I can't come tomorrow.
 iya	yes / right (softer than "ya")	grammar	Iya, nanti saya kabari.	Yeah, I'll let you know later.
 kalau	if / when (conditional)	grammar,connector	Kalau hujan, kita di rumah saja.	If it rains, let's just stay home.
 soalnya	because, the thing is...	grammar	Saya pulang duluan, soalnya besok kerja pagi.	I'm heading home first, because I start early tomorrow.
@@ -22,13 +22,11 @@ kayaknya	it seems like, I think	grammar	Kayaknya dia lupa deh.	I think he forgot
 gimana	colloquial "bagaimana" — how	grammar	Gimana kabarmu?	How have you been?
 biar	so that / "in order to"	grammar	Pelan-pelan biar nggak tumpah.	Slowly, so it doesn't spill.
 Mami	Mom (used directly, not "Ibu")	family	Mami, aku pulang!	Mom, I'm home!
-Papi / Bapak	Dad	family	Papi lagi di luar, nanti pulang.	Dad's out; he'll be back later.
 Mbak	older sister / polite term for young woman	family	Mbak, boleh minta air putih?	Miss, could I get some water?
-Dek / Adek	younger sibling, term of endearment	family	Dek, ayo makan dulu.	Hey kiddo, come eat first.
 sayangku	my love/darling — affectionate term	family	Selamat pagi, sayangku.	Good morning, my love.
 salim	hand-to-forehead greeting gesture for elders	family	Anak-anak salim dulu sama nenek.	The kids kiss their grandmother's hand first.
 assalamualaikum	Islamic greeting, "peace be upon you" — used casually arriving/leaving	family	Assalamualaikum, saya pulang!	Assalamualaikum — I'm home!
-tahu	tofu	food	Tahu goreng ini enak sekali.	This fried tofu is really good.
+tahu	to know — also "tofu"	verb,mind,food	Saya nggak tahu dia di mana.	I don't know where he is.
 lele	catfish	food	Malam ini kita makan pecel lele.	Tonight we're having pecel lele.
 santan	coconut milk	food	Sayurnya pakai santan biar gurih.	The dish uses coconut milk so it's rich.
 bayam	spinach	food	Ibu masak sayur bayam bening.	Mum made clear spinach soup.
@@ -52,7 +50,7 @@ mati lampu	power outage	home	Semalam mati lampu tiga jam.	Last night the power w
 nyala	on / lit (of power, lights)	home	Lampunya sudah nyala lagi.	The lights are back on.
 sedih	sad	emotion,adjective	Dia sedih karena kucingnya hilang.	She's sad because her cat is missing.
 takut	scared	emotion,adjective	Aku takut nonton film horor sendirian.	I'm scared to watch horror films alone.
-bahaya	dangerous	emotion	Awas, di situ bahaya!	Watch out, it's dangerous there!
+bahaya	dangerous / danger ("berbahaya" = dangerous)	adjective	Awas, di situ bahaya!	Watch out, it's dangerous there!
 seram	scary, creepy	emotion	Rumah tua itu seram kalau malam.	That old house is creepy at night.
 aduh	ouch/oh no — general exclamation	emotion	Aduh, saya lupa bawa kunci!	Oh no, I forgot to bring the keys!
 astaga	oh my god — mild exclamation	emotion	Astaga, sudah jam berapa ini?	Oh my god, what time is it?

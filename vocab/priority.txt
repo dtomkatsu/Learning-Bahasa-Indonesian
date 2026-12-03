@@ -1,0 +1,262 @@
+# Most useful words first: the ones you'd use every single day.
+# New cards are introduced in this order, ahead of the rest of the deck.
+# One front per line, spelled exactly as in vocab/*.tsv. See scripts/_priority.py.
+
+# --- people, yes / no, this / that
+saya
+aku
+kamu
+dia
+kita
+iya
+nggak / enggak
+tidak
+bukan
+ini
+itu
+ada
+
+# --- giving, getting, having, wanting
+mau
+kasih
+terima
+beri
+ambil
+bawa
+minta
+punya
+dapat
+kembalikan
+pinjam
+pakai
+cari
+butuh
+perlu
+pengen
+
+# --- can / must / already
+bisa
+boleh
+harus
+sudah
+udah
+belum
+jangan
+nggak usah
+coba
+
+# --- daily routine
+makan
+minum
+tidur
+bangun
+mandi
+pergi
+datang
+pulang
+masuk
+keluar
+tunggu
+duduk
+jalan
+kerja
+masak
+beli
+bayar
+bikin
+buat
+selesai
+habis
+cuci
+buka
+tutup
+main
+nonton
+jalan-jalan
+naik
+turun
+berangkat
+sampai
+ikut
+ketemu
+bantu
+tolong
+kirim
+telepon
+tinggal
+
+# --- talking, knowing, thinking
+tahu
+ngerti
+bilang
+ngomong
+kasih tahu
+tanya
+jawab
+lihat
+dengar
+baca
+suka
+ingat
+lupa
+pikir
+panggil
+
+# --- question words
+apa
+siapa
+mana
+Di mana…?
+kenapa
+kapan
+berapa
+bagaimana
+gimana
+jam berapa
+
+# --- please, thanks, sorry
+terima kasih
+sama-sama
+maaf
+permisi
+silakan
+ayo
+Nggak apa-apa
+oke
+Sebentar ya
+Nggak tahu
+apa kabar
+selamat pagi
+selamat malam
+
+# --- time
+sekarang
+nanti
+tadi
+besok
+kemarin
+hari ini
+dulu
+sebentar
+lagi
+masih
+pagi
+siang
+sore
+malam
+setiap hari
+biasanya
+
+# --- places
+sini
+situ
+sana
+di
+ke
+dari
+rumah
+kamar mandi
+dapur
+pasar
+warung
+toko
+dekat
+jauh
+
+# --- glue words
+dan
+atau
+tetapi / tapi
+karena
+jadi
+kalau
+terus
+juga
+sama
+dengan
+untuk
+yang
+aja
+cuma
+semua
+banyak
+sedikit
+banget
+sangat
+terlalu
+lebih
+paling
+
+# --- spoken particles
+kan
+sih
+dong
+deh
+kok
+nih
+tuh
+loh / lho
+gitu / begitu
+gini
+kayak
+mungkin
+pasti
+Ya udah
+
+# --- describing
+enak
+baik
+bagus
+besar
+kecil
+panas
+dingin
+capek / lelah
+lapar
+haus
+kenyang
+senang
+sakit
+mahal
+murah
+cepat
+baru
+susah
+gampang
+benar
+salah
+penting
+
+# --- people and things
+ibu
+bapak
+Mami
+adik
+Mbak
+anak
+keluarga
+teman
+orang
+air
+air putih
+nasi
+makanan
+uang
+HP
+waktu
+jam
+hari
+
+# --- numbers
+satu
+dua
+tiga
+empat
+lima
+enam
+tujuh
+delapan
+sembilan
+sepuluh
+seratus
+seribu

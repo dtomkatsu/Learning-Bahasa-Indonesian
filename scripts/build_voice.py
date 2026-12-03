@@ -167,7 +167,7 @@ const SRS_KEY = 'bahasa:flashcards:fsrs:v1';
 const PREFS_KEY = 'bahasa:voice:prefs:v1';
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 
-let srs = srsLoad(SRS_KEY);
+let srs = srsLoadMigrated(SRS_KEY, '');
 const $ = id => document.getElementById(id);
 
 // Same deck as flashcards.html: built-ins minus removed, plus custom cards.
@@ -204,7 +204,7 @@ $('modeSel').value = prefs.mode;
 $('modeSel').onchange = e => { prefs.mode = e.target.value; savePrefs(); renderStats(); };
 
 function setSyncState() {}
-syncRemoteAutoPull(() => { srs = srsLoad(SRS_KEY); DECK = computeDeck(); renderTagSel(); renderStats(); }, setSyncState);
+syncRemoteAutoPull(() => { srs = srsLoadMigrated(SRS_KEY, ''); DECK = computeDeck(); renderTagSel(); renderStats(); }, setSyncState);
 
 // ---- Diagnostic log --------------------------------------------------------
 // Temporary. "The first word works, the second doesn't" only happens on the

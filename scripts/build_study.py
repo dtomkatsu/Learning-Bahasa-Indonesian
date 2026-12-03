@@ -157,8 +157,8 @@ const FLASH_SRS_KEY = 'bahasa:flashcards:fsrs:v1';
 const QUIZ_SRS_KEY = 'bahasa:quiz:fsrs:v1';
 const audio = document.getElementById('qaudio');
 
-let srsF = srsLoad(FLASH_SRS_KEY);
-let srsQ = srsLoad(QUIZ_SRS_KEY);
+let srsF = srsLoadMigrated(FLASH_SRS_KEY, '');
+let srsQ = srsLoadMigrated(QUIZ_SRS_KEY, 'blank::');
 
 function setSyncState(s, detail) {
   syncStatusBadge(document.getElementById('syncState'), s, detail);
@@ -506,8 +506,8 @@ sizeSel.addEventListener('change', () => {
 buildSession(false);
 next();
 syncRemoteAutoPull(() => {
-  srsF = srsLoad(FLASH_SRS_KEY);
-  srsQ = srsLoad(QUIZ_SRS_KEY);
+  srsF = srsLoadMigrated(FLASH_SRS_KEY, '');
+  srsQ = srsLoadMigrated(QUIZ_SRS_KEY, 'blank::');
   // Only rebuild if the user hasn't started answering yet — never yank a
   // half-finished session out from under them.
   if (tallies[1] + tallies[2] + tallies[3] + tallies[4] === 0) { buildSession(false); next(); }

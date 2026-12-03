@@ -735,3 +735,35 @@ suite('refresh: seen words, most likely forgotten first', () => {
   ok(srsRecallNow(st.lupa) < srsRecallNow(st.agak), 'recall estimate falls with time since review');
   eq(srsRecallNow(undefined), 0, 'an unseen word has no recall estimate');
 });
+
+suite('new words: priority rank first, then the fixed hash order', () => {
+  const now = Date.now();
+  const st = { lama: { due: now - DAY_MS, stability: 3, lastReview: now - 4 * DAY_MS } };
+  const items = [
+    { front: 'zzz' }, { front: 'terima', rank: 1 }, { front: 'lama', rank: 50 },
+    { front: 'kasih', rank: 0 }, { front: 'blank::kasih', rank: 100000 }, { front: 'yyy' },
+  ];
+  const order = srsQueueOrder(items, d => st[d.front], d => d.front).map(d => d.front);
+  eq(order[0], 'lama', 'a due review still comes before any new word, whatever its rank');
+  deepEq(order.slice(1, 4), ['kasih', 'terima', 'blank::kasih'], 'ranked new words in rank order, quiz offsets after');
+  deepEq(order.slice(4).sort(), ['yyy', 'zzz'], 'unranked new words come last');
+});
+
+suite('merged duplicate cards keep their progress', () => {
+  const saved = Object.assign({}, SRS_ALIASES);
+  Object.keys(SRS_ALIASES).forEach(k => delete SRS_ALIASES[k]);
+  Object.assign(SRS_ALIASES, { membaca: 'baca', begitu: 'gitu / begitu', mengirim: 'kirim' });
+  const known = { stability: 40, due: 9e12, lastReview: 1 };
+  const mine = { stability: 2, due: 9e12, lastReview: 2 };
+  const store = { membaca: known, begitu: known, 'gitu / begitu': mine };
+  ok(srsMigrateAliases(store, ''), 'reports a change');
+  eq(store.baca, known, 'a word known under its removed name is known under the kept one');
+  eq(store['gitu / begitu'], mine, 'never overwrites progress the kept card already has');
+  ok(!('kirim' in store), 'no state is invented when the removed name had none');
+  ok(!srsMigrateAliases(store, ''), 'second run is a no-op');
+  const quiz = { 'blank::membaca': known };
+  srsMigrateAliases(quiz, 'blank::');
+  eq(quiz['blank::baca'], known, 'quiz progress moves with the prefix');
+  Object.keys(SRS_ALIASES).forEach(k => delete SRS_ALIASES[k]);
+  Object.assign(SRS_ALIASES, saved);
+});

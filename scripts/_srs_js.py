@@ -313,14 +313,44 @@ function srsOrderKey(id) {
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
   return h;
 }
+// New words: the everyday core first (vocab/priority.txt, stamped on each
+// item as `rank` at build time — lower is more useful), then everything else
+// in the hash order. Items without a rank (custom cards, sentence and
+// listening items) come after every ranked one.
+function srsRankOf(d) { return d && typeof d.rank === 'number' ? d.rank : 1e9; }
 function srsQueueOrder(items, stateOf, idOf) {
   return items.slice().sort((a, b) => {
     const sa = stateOf(a), sb = stateOf(b);
     if (sa && sb) return (sa.due || 0) - (sb.due || 0) || srsOrderKey(idOf(a)) - srsOrderKey(idOf(b));
     if (sa) return -1;
     if (sb) return 1;
-    return srsOrderKey(idOf(a)) - srsOrderKey(idOf(b));
+    return srsRankOf(a) - srsRankOf(b) || srsOrderKey(idOf(a)) - srsOrderKey(idOf(b));
   });
+}
+
+// ---- Merged duplicate cards -------------------------------------------------
+// Cards that were copies of each other (baca / membaca, gitu / begitu ...)
+// were merged into one; vocab/aliases.json maps each removed front to the
+// card that absorbed it. Progress is keyed by front, so a word you had
+// already learned under the removed name would otherwise show up as new.
+// On load, a removed name's state is copied to the surviving card, but only
+// when the survivor has none of its own — so this runs once, never fights
+// the sync merge, and never overwrites real progress. The old entry is left
+// in place (harmless, and deleting doesn't propagate through sync anyway).
+const SRS_ALIASES = __SRS_ALIASES__;
+function srsMigrateAliases(store, prefix) {
+  let changed = false;
+  for (const [from, to] of Object.entries(SRS_ALIASES)) {
+    const a = store[prefix + from];
+    if (a && !store[prefix + to]) { store[prefix + to] = a; changed = true; }
+  }
+  return changed;
+}
+// srsLoad plus the merge above, saved back when anything moved.
+function srsLoadMigrated(key, prefix) {
+  const s = srsLoad(key);
+  if (srsMigrateAliases(s, prefix || '')) srsSave(key, s);
+  return s;
 }
 // The first item in the list's own order that shares nothing with the recent
 // ring, letting the oldest ring entries go first when the list is too small
@@ -529,3 +559,11 @@ function srsMigrateLegacy(srsKey, legacyKeys) {
   return srs;
 }
 """
+
+import json as _json
+from pathlib import Path as _Path
+
+_ALIASES_PATH = _Path(__file__).resolve().parent.parent / "vocab" / "aliases.json"
+_ALIASES = (_json.loads(_ALIASES_PATH.read_text(encoding="utf-8"))
+            if _ALIASES_PATH.exists() else {})
+SRS_JS = SRS_JS.replace("__SRS_ALIASES__", _json.dumps(_ALIASES, ensure_ascii=False))

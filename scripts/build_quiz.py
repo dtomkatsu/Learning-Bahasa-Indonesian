@@ -53,6 +53,7 @@ import re
 from html import escape as html_escape
 from pathlib import Path
 
+from _priority import load_priority, QUIZ_RANK_OFFSET
 from _srs_js import SRS_JS
 from _sync_js import SYNC_JS
 from _tts_js import TTS_JS
@@ -164,7 +165,16 @@ def load_vocab():
                     "example": row[3].strip() if len(row) > 3 else "",
                     "example_en": row[4].strip() if len(row) > 4 else "",
                 })
+    ranks = load_priority()
+    for r in rows:
+        if r["front"] in ranks:
+            r["rank"] = ranks[r["front"]]
     return rows
+
+
+def _rank(v):
+    """Quiz items for a core word queue after every core flashcard."""
+    return {"rank": QUIZ_RANK_OFFSET + v["rank"]} if "rank" in v else {}
 
 
 def build_blank_items(vocab, tts=None):
@@ -206,6 +216,7 @@ def build_blank_items(vocab, tts=None):
             continue
         raw.append({
             "id": f"blank::{v['front']}",
+            **_rank(v),
             "kind": "blank",
             "term": v["front"],
             "answer": surface,
@@ -526,6 +537,7 @@ def build_quiz_items(vocab, convos):
         )
         items.append({
             "id": f"word::{convo['name']}::{i}::{v['front']}",
+            **_rank(v),
             "lineId": f"{convo['name']}::{i}",
             "kind": "word",
             "term": v["front"],
@@ -759,6 +771,7 @@ const audio = document.getElementById('qaudio');
 boostAttach(audio);   // family phone audio only — TTS clips are already at studio level
 
 let srs = srsMigrateLegacy(SRS_KEY, LEGACY_KEYS);
+if (srsMigrateAliases(srs, 'blank::')) srsSave(SRS_KEY, srs);
 let practiceAhead = false;
 
 function setSyncState(s, detail) {
@@ -767,7 +780,7 @@ function setSyncState(s, detail) {
 // Pull any progress made on another device, then refresh what's on screen.
 // (Deferred a tick so it runs after the initial render below.)
 setTimeout(() => syncRemoteAutoPull(() => {
-  srs = srsLoad(SRS_KEY);
+  srs = srsLoadMigrated(SRS_KEY, 'blank::');
   flags = loadFlags();
   updateUnflagCount();
   renderChips();
