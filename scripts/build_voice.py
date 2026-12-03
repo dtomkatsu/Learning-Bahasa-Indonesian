@@ -1120,7 +1120,7 @@ if (!SR) {
 
 # Only what the drill reads; the flashcard page's example sentences and
 # family-clip fields would triple the page for nothing.
-FIELDS = ("front", "back", "tags", "llSrc", "wordSrc")
+FIELDS = ("front", "back", "tags", "llSrc", "wordSrc", "rank")
 
 # Extra accepted answers per card (synonyms the back doesn't spell out), and
 # the ElevenLabs recordings of the drill's English (build_voice_tts.py).

@@ -1,23 +1,10 @@
-# Most useful words first: the ones you'd use every single day.
+# Most useful words first: the ones you'd use every single day, past the very
+# basics (I/you, yes/no, ini/itu, ada, mau, makan, numbers...), which are
+# already known and left in the general deck.
 # New cards are introduced in this order, ahead of the rest of the deck.
 # One front per line, spelled exactly as in vocab/*.tsv. See scripts/_priority.py.
 
-# --- people, yes / no, this / that
-saya
-aku
-kamu
-dia
-kita
-iya
-nggak / enggak
-tidak
-bukan
-ini
-itu
-ada
-
 # --- giving, getting, having, wanting
-mau
 kasih
 terima
 beri
@@ -46,13 +33,8 @@ nggak usah
 coba
 
 # --- daily routine
-makan
-minum
-tidur
 bangun
 mandi
-pergi
-datang
 pulang
 masuk
 keluar
@@ -103,58 +85,31 @@ pikir
 panggil
 
 # --- question words
-apa
-siapa
-mana
 Di mana…?
-kenapa
-kapan
-berapa
-bagaimana
 gimana
 jam berapa
 
 # --- please, thanks, sorry
-terima kasih
-sama-sama
-maaf
 permisi
 silakan
 ayo
 Nggak apa-apa
-oke
 Sebentar ya
 Nggak tahu
-apa kabar
-selamat pagi
-selamat malam
 
 # --- time
-sekarang
 nanti
 tadi
-besok
 kemarin
-hari ini
 dulu
 sebentar
 lagi
 masih
-pagi
-siang
-sore
-malam
 setiap hari
 biasanya
 
 # --- places
-sini
 situ
-sana
-di
-ke
-dari
-rumah
 kamar mandi
 dapur
 pasar
@@ -164,10 +119,7 @@ dekat
 jauh
 
 # --- glue words
-dan
-atau
 tetapi / tapi
-karena
 jadi
 kalau
 terus
@@ -175,7 +127,6 @@ juga
 sama
 dengan
 untuk
-yang
 aja
 cuma
 semua
@@ -204,13 +155,7 @@ pasti
 Ya udah
 
 # --- describing
-enak
-baik
 bagus
-besar
-kecil
-panas
-dingin
 capek / lelah
 lapar
 haus
@@ -228,35 +173,15 @@ salah
 penting
 
 # --- people and things
-ibu
-bapak
-Mami
 adik
 Mbak
-anak
 keluarga
 teman
-orang
-air
 air putih
-nasi
-makanan
-uang
 HP
 waktu
 jam
 hari
 
-# --- numbers
-satu
-dua
-tiga
-empat
-lima
-enam
-tujuh
-delapan
-sembilan
-sepuluh
 seratus
 seribu
