@@ -4,6 +4,80 @@
 # New cards are introduced in this order, ahead of the rest of the deck.
 # One front per line, spelled exactly as in vocab/*.tsv. See scripts/_priority.py.
 
+# --- connectors: holding a conversation on any topic (first, on purpose)
+# sequence: telling what happened
+lalu
+terus
+habis itu
+kemudian
+setelah
+sebelum
+waktu
+ketika
+sambil
+sampai
+sejak
+selama
+tadinya
+akhirnya
+# reasons and results
+karena
+soalnya
+jadi
+makanya
+supaya
+biar
+sehingga
+# contrast
+tetapi / tapi
+padahal
+malah
+walaupun
+meskipun
+# conditions
+kalau
+kalau gitu
+# adding, examples, comparing
+juga
+selain itu
+bahkan
+apalagi
+misalnya
+seperti
+kayak
+daripada
+# framing what you say
+sebenarnya
+ternyata
+memang
+emang
+maksudnya
+pokoknya
+intinya
+omong-omong
+terus terang
+menurut
+tentang
+katanya
+kayaknya
+mungkin
+pasti
+# tense and time markers
+akan
+sudah
+belum
+sedang
+lagi
+masih
+pernah
+# how much
+cuma
+aja
+hanya
+terlalu
+banget
+sangat
+
 # --- giving, getting, having, wanting
 kasih
 terima
@@ -25,9 +99,7 @@ pengen
 bisa
 boleh
 harus
-sudah
 udah
-belum
 jangan
 nggak usah
 coba
@@ -58,7 +130,6 @@ jalan-jalan
 naik
 turun
 berangkat
-sampai
 ikut
 ketemu
 bantu
@@ -153,8 +224,6 @@ tadi
 kemarin
 dulu
 sebentar
-lagi
-masih
 setiap hari
 biasanya
 
@@ -169,22 +238,12 @@ dekat
 jauh
 
 # --- glue words
-tetapi / tapi
-jadi
-kalau
-terus
-juga
 sama
 dengan
 untuk
-aja
-cuma
 semua
 banyak
 sedikit
-banget
-sangat
-terlalu
 lebih
 paling
 
@@ -199,9 +258,6 @@ tuh
 loh / lho
 gitu / begitu
 gini
-kayak
-mungkin
-pasti
 Ya udah
 
 # --- describing
@@ -229,7 +285,6 @@ keluarga
 teman
 air putih
 HP
-waktu
 jam
 hari
 
