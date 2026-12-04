@@ -1,0 +1,45 @@
+# Same-meaning words: learn one first, the others only once it's solid.
+#
+# One group per line, "|"-separated card fronts, the one to learn first at the
+# left. A later word in a group is not introduced as a new card until the
+# first one has been learned (reviewed with a stability of 3+ days); until
+# then it waits at the back of the queue. Learning near-synonyms side by side
+# makes them blur (Tinkham 1993; Waring 1997), and they used to be the first
+# four cards: lalu / terus / habis itu / kemudian in the same sentence.
+# Read by scripts/_priority.py.
+
+terus | lalu | habis itu | kemudian
+karena | soalnya | sebab
+jadi | makanya | sehingga | oleh karena itu
+biar | supaya | agar
+tetapi / tapi | namun
+walaupun | meskipun | meski
+kalau | jika | andaikan
+waktu | ketika
+aja | cuma | hanya
+banget | sangat
+perlu | butuh
+pengen | ingin
+kasih | beri
+bilang | ngomong | kata | mengatakan
+kayak | seperti
+emang | memang
+sudah | udah
+nanti | entar
+gimana | bagaimana
+balik | kembali
+ketemu | jumpa
+bikin | buat
+ajak | undang
+antar | hantar
+ganti | ubah
+pakai | gunakan
+lagi | sedang
+susah | sulit
+gampang | mudah
+jelek | buruk
+senang | bahagia
+enak | lezat
+misalnya | contohnya
+selanjutnya | berikutnya
+secara umum | umumnya

@@ -249,6 +249,17 @@ if you want to review early regardless. Flashcards and quiz's Word/Sentence mode
 (separate `localStorage` keys), since knowing a word cold isn't the same signal as recognizing it in a cloze or
 following it in a full sentence.
 
+- **Learning order: scenes, not categories.** New cards come in the order of `vocab/scenes.txt`: about 20
+  short conversation scenes ("my day so far", "at the warung", "explaining why", "telling a story"), each
+  10 or so words of mixed types that turn up together, so after a scene you can say something. Grouping
+  by meaning (all the colours, four words for "then") is the slow way, because similar words blur
+  together (Tinkham 1993, Waring 1997); grouping by theme doesn't (Tinkham 1997). Each scene is a filter
+  chip, listed above the categories. `vocab/synonyms.txt` lists same-meaning words with the one to learn
+  first on the left (terus | lalu | habis itu | kemudian); the others wait until that one is learned
+  (stability 3+ days). Every scene word's example sentence uses only the basics plus words from earlier
+  scenes, so the card's own word is the only new one; `scripts/check_examples.py` checks that, and
+  `tests/run_tests.py` runs it. After editing a scene or a sentence, run the checker, then
+  `python3 scripts/build_tts.py --words` for the new sentences' audio.
 - **`flashcards.html`** (`scripts/build_flashcards.py`) — flips through every `vocab/*.tsv` deck. The category
   filter is a row of **toggle chips**: tap one to drill into a category, tap several to study their union (a
   cross-tagged card like `manis` — `emotion,adjective` — shows up under either, counted once), tap them off for

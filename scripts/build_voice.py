@@ -187,7 +187,7 @@ const prefs = Object.assign({ tag: '', newPer: 5, waitMs: 8000, engine: '', mode
 function savePrefs() { srsSave(PREFS_KEY, prefs); }
 
 function renderTagSel() {
-  const tags = [...new Set(DECK.flatMap(d => d.tags))].sort();
+  const tags = [...new Set(DECK.flatMap(d => d.tags))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   if (prefs.tag && !tags.includes(prefs.tag)) prefs.tag = '';
   $('tagSel').innerHTML = '<option value="">All words</option>' +
     tags.map(t => `<option value="${t.replace(/"/g, '&quot;')}">${t}</option>`).join('');
@@ -1120,7 +1120,7 @@ if (!SR) {
 
 # Only what the drill reads; the flashcard page's example sentences and
 # family-clip fields would triple the page for nothing.
-FIELDS = ("front", "back", "tags", "llSrc", "wordSrc", "rank")
+FIELDS = ("front", "back", "tags", "llSrc", "wordSrc", "rank", "after")
 
 # Extra accepted answers per card (synonyms the back doesn't spell out), and
 # the ElevenLabs recordings of the drill's English (build_voice_tts.py).

@@ -313,18 +313,30 @@ function srsOrderKey(id) {
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
   return h;
 }
-// New words: the everyday core first (vocab/priority.txt, stamped on each
-// item as `rank` at build time — lower is more useful), then everything else
+// New words: the conversation scenes first (vocab/scenes.txt, stamped on
+// each item as `rank` at build time — lower is sooner), then everything else
 // in the hash order. Items without a rank (custom cards, sentence and
 // listening items) come after every ranked one.
+//
+// A word with `after` (a second way to say something: lalu after terus,
+// sangat after banget — vocab/synonyms.txt) is held back until that first
+// word is learned, so near-synonyms are never learned side by side. Held
+// items sort behind every other new item; once the first word is learned they
+// go back to their rank. Reviews are never held.
+const SRS_LEARNED_DAYS = 3;
 function srsRankOf(d) { return d && typeof d.rank === 'number' ? d.rank : 1e9; }
+function srsIsLearned(s) { return !!(s && (s.stability || 0) >= SRS_LEARNED_DAYS); }
+function srsHeldBack(d, stateOf) {
+  return !!(d && d.after) && !srsIsLearned(stateOf({ kind: 'flash', front: d.after }));
+}
 function srsQueueOrder(items, stateOf, idOf) {
+  const held = new Map(items.map(d => [d, !stateOf(d) && srsHeldBack(d, stateOf)]));
   return items.slice().sort((a, b) => {
     const sa = stateOf(a), sb = stateOf(b);
     if (sa && sb) return (sa.due || 0) - (sb.due || 0) || srsOrderKey(idOf(a)) - srsOrderKey(idOf(b));
     if (sa) return -1;
     if (sb) return 1;
-    return srsRankOf(a) - srsRankOf(b) || srsOrderKey(idOf(a)) - srsOrderKey(idOf(b));
+    return (held.get(a) - held.get(b)) || srsRankOf(a) - srsRankOf(b) || srsOrderKey(idOf(a)) - srsOrderKey(idOf(b));
   });
 }
 

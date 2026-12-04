@@ -204,11 +204,26 @@ def run_syntax_checks():
     return all_ok
 
 
+def run_example_check():
+    """Every scene word's example sentence has only one new word: its own
+    (scripts/check_examples.py). Content, not code, so it catches an edit to
+    vocab/scenes.txt or a sentence that quietly breaks the learning order."""
+    print("\nscene example sentences")
+    proc = subprocess.run([sys.executable, str(ROOT / "scripts" / "check_examples.py")],
+                          capture_output=True, text=True)
+    print("  " + (proc.stdout.strip().splitlines() or ["(no output)"])[-1])
+    if proc.returncode:
+        print(proc.stdout)
+        print(proc.stderr)
+    return proc.returncode == 0
+
+
 def main():
     units_ok = run_unit_tests()
     replay_ok = run_phone_replay()
     syntax_ok = run_syntax_checks()
-    if units_ok and replay_ok and syntax_ok:
+    examples_ok = run_example_check()
+    if units_ok and replay_ok and syntax_ok and examples_ok:
         print("\nall green")
         return 0
     print("\nFAILED")

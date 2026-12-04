@@ -1,0 +1,284 @@
+# Learning order: short conversation scenes, most useful first.
+#
+# Words that turn up together in one situation, of mixed types (a connector,
+# a few verbs, a thing, a describing word), so after one scene you can say
+# something. Grouping by meaning (all the colours, four words for "then") is
+# the slow way: similar words blur into each other (Tinkham 1993, Waring
+# 1997); grouping by theme does not (Tinkham 1997).
+#
+# "== name" starts a scene; each line under it is a card front, exactly as in
+# vocab/*.tsv. New cards come in this order, ahead of the rest of the deck, and
+# each scene is a filter tag. A word belongs to one scene only. The very basics
+# (I/you, yes/no, ini/itu, ada, mau, makan, pergi, question words...) are left
+# out: already known. Same-meaning words: see vocab/synonyms.txt.
+# Read by scripts/_priority.py.
+
+== 1 · my day so far
+dulu
+tadi
+sudah
+terus
+bangun
+mandi
+sarapan
+kerja
+pulang
+capek / lelah
+belum
+
+== 2 · plans for later
+hujan
+nanti
+akan
+kalau
+mungkin
+ikut
+ajak
+ketemu
+jalan-jalan
+jam berapa
+sebentar
+
+== 3 · giving and getting
+beli
+kasih
+terima
+ambil
+bawa
+minta
+pinjam
+kembalikan
+punya
+dapat
+tolong
+
+== 4 · at the warung
+pasar
+pesan
+bungkus
+bayar
+pedas
+nggak usah
+aja
+cuma
+murah
+mahal
+kembalian
+
+== 5 · explaining why
+karena
+soalnya
+jadi
+makanya
+biar
+harus
+perlu
+boleh
+bisa
+jangan
+
+== 6 · but, actually
+tetapi / tapi
+padahal
+malah
+walaupun
+sebenarnya
+ternyata
+benar
+salah
+coba
+lagi
+
+== 7 · talking and understanding
+bilang
+tanya
+jawab
+ngerti
+tahu
+kasih tahu
+maksudnya
+dengar
+lihat
+Nggak tahu
+
+== 8 · at home
+baju
+masak
+cuci
+dapur
+kamar mandi
+buka
+tutup
+lampu
+nyalakan
+mati
+bersih
+kotor
+
+== 9 · phone and messages
+telepon
+kirim
+HP
+tunggu
+Sebentar ya
+lupa
+ingat
+pakai
+mulai
+selesai
+
+== 10 · getting around
+naik
+turun
+berangkat
+sampai
+keluar
+masuk
+jemput
+antar
+jauh
+dekat
+
+== 11 · shopping
+cari
+pilih
+ganti
+harga
+jual
+simpan
+habis
+banyak
+sedikit
+
+== 12 · feelings and opinions
+suka
+senang
+sedih
+takut
+marah
+kayaknya
+menurut
+pasti
+yakin
+banget
+
+== 13 · how often, how long
+biasanya
+sering
+jarang
+selalu
+kadang-kadang
+setiap hari
+pernah
+masih
+sejak
+selama
+
+== 14 · telling a story
+waktu
+sebelum
+setelah
+sambil
+tiba-tiba
+akhirnya
+tadinya
+jatuh
+hilang
+lari
+
+== 15 · comparing
+lebih
+paling
+kurang
+sama
+kayak
+daripada
+berbeda
+juga
+terlalu
+cepat
+
+== 16 · not feeling well
+sakit
+obat
+dokter
+istirahat
+pusing
+demam
+sembuh
+lapar
+haus
+kenyang
+
+== 17 · framing what you say
+emang
+selain itu
+bahkan
+apalagi
+misalnya
+pokoknya
+intinya
+omong-omong
+terus terang
+katanya
+
+== 18 · family and friends
+keluarga
+adik
+Mbak
+anak
+teman
+nenek
+kakek
+sayang
+rindu
+kenal
+
+== 19 · work and busy days
+kantor
+rapat
+sibuk
+libur
+belajar
+urus
+suruh
+bantu
+pindah
+penting
+
+== 20 · around the house
+sapu
+lipat
+jemur
+bunga
+siram
+buang
+potong
+isi
+pegang
+angkat
+rusak
+
+== 21 · more ways to say it
+lalu
+habis itu
+kemudian
+gimana
+udah
+memang
+ngomong
+bikin
+beri
+balik
+
+== 22 · more ways to say it, formal
+supaya
+sehingga
+meskipun
+ketika
+hanya
+sangat
+seperti
+buat
+pengen
+kembali

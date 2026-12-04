@@ -1,6 +1,6 @@
 makanan	food	food	Makanannya sudah siap di meja.	The food is ready on the table.
 minuman	drink	food	Mau minuman dingin atau hangat?	Would you like a cold drink or a warm one?
-sarapan	breakfast	food	Saya sarapan roti dan kopi.	I have bread and coffee for breakfast.
+sarapan	breakfast	food	Saya sudah sarapan tadi pagi.	I already had breakfast this morning.
 makan siang	lunch	food	Makan siang di warung depan saja.	Let's just have lunch at the warung out front.
 makan malam	dinner	food	Makan malam biasanya jam tujuh.	Dinner is usually at seven.
 roti	bread	food	Beli roti dua bungkus, ya.	Buy two packs of bread, please.
@@ -42,7 +42,7 @@ haus	thirsty	food	Haus banget, ada air nggak?	I'm so thirsty — is there any wa
 kenyang	full (from eating)	food	Sudah kenyang, terima kasih.	I'm full, thank you.
 matang	cooked / ripe	food	Nasinya sudah matang.	The rice is cooked.
 mentah	raw / uncooked	food	Sayurnya masih mentah.	The vegetables are still raw.
-bungkus	to wrap / a packet; takeaway	food	Dibungkus saja, saya bawa pulang.	Wrap it up — I'll take it home.
+bungkus	to wrap / a packet; takeaway	food	Tolong bungkus, ya, saya bawa pulang.	Please wrap it up; I'm taking it home.
 porsi	portion / serving	food	Satu porsi cukup untuk dua orang.	One portion is enough for two people.
 warung	small family-run eatery or shop	food	Warung itu buka sampai malam.	That warung is open until late.
 resep	recipe	food	Resepnya dari nenek saya.	The recipe is from my grandmother.

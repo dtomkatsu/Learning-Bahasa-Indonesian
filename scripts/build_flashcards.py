@@ -37,7 +37,7 @@ from pathlib import Path
 
 from _boost_js import BOOST_JS
 from _rhythm_tip import RHYTHM_TIP_TEXT
-from _priority import load_priority
+from _priority import annotate
 from _srs_js import SRS_JS
 from _sync_js import SYNC_JS
 from _record_js import REC_JS
@@ -106,6 +106,9 @@ __PWA_META__
   #searchBox { width:100%; font-size:0.85rem; border-radius:8px; border:1px solid var(--line);
     background:var(--bg); color:var(--fg); padding:8px 10px; margin-bottom:10px; }
   .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .chipHead { flex-basis:100%; font-size:0.7rem; color:var(--muted); text-transform:uppercase;
+    letter-spacing:0.06em; margin:6px 0 2px; }
+  .chipHead:first-child { margin-top:0; }
   button.chip { font-size:0.75rem; padding:5px 10px; border-radius:999px; border:1px solid var(--line);
     background:var(--bg); color:var(--muted); cursor:pointer; }
   button.chip.active { background:var(--accent); border-color:var(--accent); color:#fff; }
@@ -415,7 +418,7 @@ function escapeHtml(s) {
 }
 
 function uniqueTags() {
-  return [...new Set(DECK.flatMap(d => d.tags))].sort();
+  return [...new Set(DECK.flatMap(d => d.tags))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 }
 function tagCount(t) {
   return DECK.filter(d => d.tags.includes(t)).length;
@@ -423,9 +426,16 @@ function tagCount(t) {
 function renderChips() {
   const tags = uniqueTags();
   activeTags = new Set([...activeTags].filter(t => tags.includes(t)));
-  chipsEl.innerHTML = tags.map(t =>
+  // Scenes (vocab/scenes.txt, "1 · my day so far") are the learning order;
+  // categories are for browsing. Two labelled groups, scenes first.
+  const chip = t =>
     `<button class="chip${activeTags.has(t) ? ' active' : ''}" data-tag="${escapeHtml(t)}">` +
-    `${escapeHtml(t)}<span class="n">${tagCount(t)}</span></button>`).join('');
+    `${escapeHtml(t)}<span class="n">${tagCount(t)}</span></button>`;
+  const isScene = t => /^\\d+ · /.test(t);
+  const scenes = tags.filter(isScene), cats = tags.filter(t => !isScene(t));
+  chipsEl.innerHTML = (scenes.length
+    ? `<div class="chipHead">Scenes, in learning order</div>${scenes.map(chip).join('')}` +
+      `<div class="chipHead">Categories</div>` : '') + cats.map(chip).join('');
   chipsEl.querySelectorAll('.chip').forEach(b => {
     b.addEventListener('click', () => {
       const t = b.dataset.tag;
@@ -1462,11 +1472,7 @@ def load_decks():
             continue
         seen.add(r["front"])
         deduped.append(r)
-    ranks = load_priority({r["front"] for r in deduped})
-    for r in deduped:
-        if r["front"] in ranks:
-            r["rank"] = ranks[r["front"]]
-    return deduped
+    return annotate(deduped, check=True)
 
 
 MIN_HEARD_SCORE = 0     # below this, no transcript line is worth quoting

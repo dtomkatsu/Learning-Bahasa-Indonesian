@@ -767,3 +767,23 @@ suite('merged duplicate cards keep their progress', () => {
   Object.keys(SRS_ALIASES).forEach(k => delete SRS_ALIASES[k]);
   Object.assign(SRS_ALIASES, saved);
 });
+
+suite('a second way to say it waits until the first is learned', () => {
+  const now = Date.now();
+  const items = [
+    { front: 'lalu', rank: 1, after: 'terus' }, { front: 'terus', rank: 2 },
+    { front: 'kasih', rank: 3 }, { front: 'zzz' },
+  ];
+  let st = {};
+  const order = () => srsQueueOrder(items, d => st[d.front], d => d.front).map(d => d.front);
+  deepEq(order(), ['terus', 'kasih', 'zzz', 'lalu'],
+    'unlearned first word: its synonym goes behind every other new word, even unranked ones');
+  st = { terus: { stability: 1, due: now + 9e9, lastReview: now } };
+  eq(order().indexOf('lalu'), 3, 'seen once but not yet learned (stability < 3 days): still held');
+  st = { terus: { stability: 5, due: now + 9e9, lastReview: now } };
+  deepEq(order().slice(1), ['lalu', 'kasih', 'zzz'], 'learned: the synonym goes back to its rank');
+  st = { lalu: { stability: 2, due: now - 1, lastReview: now - DAY_MS } };
+  eq(order()[0], 'lalu', 'a synonym already in review is never held back');
+  eq(srsHeldBack({ front: 'x', after: 'y' }, () => null), true, 'held when the first word has no state');
+  eq(srsHeldBack({ front: 'x' }, () => null), false, 'a word with no synonym group is never held');
+});

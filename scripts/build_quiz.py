@@ -53,7 +53,7 @@ import re
 from html import escape as html_escape
 from pathlib import Path
 
-from _priority import load_priority, QUIZ_RANK_OFFSET
+from _priority import annotate, QUIZ_RANK_OFFSET
 from _srs_js import SRS_JS
 from _sync_js import SYNC_JS
 from _tts_js import TTS_JS
@@ -165,16 +165,15 @@ def load_vocab():
                     "example": row[3].strip() if len(row) > 3 else "",
                     "example_en": row[4].strip() if len(row) > 4 else "",
                 })
-    ranks = load_priority()
-    for r in rows:
-        if r["front"] in ranks:
-            r["rank"] = ranks[r["front"]]
-    return rows
+    return annotate(rows)
 
 
 def _rank(v):
     """Quiz items for a core word queue after every core flashcard."""
-    return {"rank": QUIZ_RANK_OFFSET + v["rank"]} if "rank" in v else {}
+    out = {"rank": QUIZ_RANK_OFFSET + v["rank"]} if "rank" in v else {}
+    if "after" in v:
+        out["after"] = v["after"]
+    return out
 
 
 def build_blank_items(vocab, tts=None):
@@ -827,7 +826,7 @@ let activeTags = new Set();
 
 function renderChips() {
   const modeItems = itemsForMode(mode);
-  const tags = [...new Set(modeItems.flatMap(d => d.tags))].sort();
+  const tags = [...new Set(modeItems.flatMap(d => d.tags))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   activeTags = new Set([...activeTags].filter(t => tags.includes(t)));
   chipsEl.innerHTML = tags.map(t =>
     `<button class="chip${activeTags.has(t) ? ' active' : ''}" data-tag="${escapeHtml(t)}">` +
