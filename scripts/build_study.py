@@ -21,6 +21,7 @@ import json
 from pathlib import Path
 
 from _srs_js import SRS_JS
+from _say import build_say_items, say_js
 from _sync_js import SYNC_JS
 from _mobile_ui import STICKY_RATE_CSS
 from _pwa_meta import PWA_META_TAGS, PWA_SW_JS
@@ -70,6 +71,20 @@ __PWA_META__
   .prompt { font-size:1.2rem; line-height:1.5; margin-bottom:8px; }
   .prompt .blank { color:var(--blank); font-weight:700; letter-spacing:1px; }
   .hintline { color:var(--muted); font-size:0.82rem; margin-bottom:14px; }
+  .sayEn { font-size:1.25rem; }
+  .sayRow { display:flex; gap:8px; margin:-4px 0 6px; }
+  .sayRow input { flex:1; min-width:0; font-size:1rem; padding:9px 11px; border-radius:8px;
+    border:1px solid var(--line); background:var(--bg); color:var(--fg); }
+  .sayHeard { color:var(--muted); font-size:0.78rem; min-height:1em; margin-bottom:8px; }
+  .sayCmp { margin-bottom:10px; }
+  .sayVerdict { font-weight:600; font-size:0.9rem; margin-bottom:4px; }
+  .sayVerdict.g3 { color:var(--good); } .sayVerdict.g2 { color:var(--hard); } .sayVerdict.g1 { color:var(--again); }
+  .sayMine { color:var(--muted); font-size:0.85rem; margin-bottom:4px; }
+  .sayWords { font-size:0.95rem; margin-bottom:4px; }
+  .sayWords .sOk { color:var(--good); }
+  .sayWords .sMiss { color:var(--again); text-decoration:underline; }
+  .sayExtra { color:var(--muted); font-size:0.8rem; }
+  .rate-btn.suggested { outline:3px solid var(--accent); outline-offset:2px; }
   .playrow { margin-bottom:12px; }
   button.play { font-size:0.85rem; padding:8px 14px; border-radius:8px; border:1px solid var(--accent);
     background:transparent; color:var(--accent); cursor:pointer; }
@@ -150,6 +165,7 @@ __STICKY_RATE_CSS__
 <audio id="qaudio" preload="none"></audio>
 <script>
 __SRS_JS__
+__SAY_JS__
 __SYNC_JS__
 const FLASH_DECK = __FLASH__;
 const QUIZ_ITEMS = __QUIZ__;
@@ -264,7 +280,8 @@ function escapeHtml(s) {
 }
 
 const KIND_LABEL = { flash: 'Flashcard', word: 'Fill the blank', blank: 'Fill the blank',
-                     sentence: 'Whole sentence', listening: 'By ear' };
+                     sentence: 'Whole sentence', listening: 'By ear',
+                     say: 'Say it' };
 
 function renderCard() {
   const item = current;
@@ -297,6 +314,17 @@ function renderCard() {
     promptHtml = item.sentenceHtml;
     revealInner = `<div class="en">${escapeHtml(item.translation)}</div>`;
     playRow = '<div class="playrow"><button class="play" id="playBtn">&#9654; Play line</button></div>';
+  } else if (item.kind === 'say') {
+    // English in, Indonesian out: the step from understanding to speaking.
+    // Say it out loud, or type it, or speak into the mic; reveal compares.
+    promptHtml = `<div class="sayEn">${escapeHtml(item.prompt)}</div>`;
+    hintLine = `<div class="hintline">Say it in Indonesian, out loud or typed.</div>` +
+      `<div class="sayRow"><input id="sayIn" type="text" autocomplete="off" autocapitalize="off" ` +
+      `spellcheck="false" lang="id" placeholder="Type it (optional)…">` +
+      (SAY_REC ? `<button class="play" id="sayMic" type="button" title="Speak it">🎙 Speak</button>` : '') +
+      `</div><div class="sayHeard" id="sayHeard"></div>`;
+    revealInner = `<div class="sayCmp" id="sayCmp"></div>` +
+      `<div class="id">${item.sentenceHtml}</div><div class="en">${escapeHtml(item.prompt)}</div>`;
   } else { // listening
     promptHtml = srsIsTouch()
       ? '🎧 Listen — no peeking. Tap play and try to catch the whole line.'
@@ -313,12 +341,79 @@ function renderCard() {
     <div class="reveal" id="revealBox">${revealInner}</div>
   `;
   rateRow.hidden = true;
+  rateRow.querySelectorAll('.suggested').forEach(b => b.classList.remove('suggested'));
   const pb = document.getElementById('playBtn');
   if (pb) pb.addEventListener('click', playLine);
   document.getElementById('revealBtn').addEventListener('click', reveal);
   updatePlayBtnLabel();
   renderProgress();
   if (item.kind === 'listening' && userInteracted) playLine();
+  if (item.kind === 'say') wireSay();
+}
+
+// ---- Say it ----------------------------------------------------------------
+// Speech recognition in Indonesian where the browser has it (Chrome, Safari);
+// typing works everywhere, and saying it aloud to yourself works with neither.
+const SAY_REC = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+let sayRec = null, sayAudio = null;
+function wireSay() {
+  const input = document.getElementById('sayIn');
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); reveal(); }
+  });
+  if (!srsIsTouch()) input.focus();
+  const mic = document.getElementById('sayMic');
+  if (mic) mic.addEventListener('click', sayListen);
+}
+function sayListen() {
+  const mic = document.getElementById('sayMic');
+  const heard = document.getElementById('sayHeard');
+  if (sayRec) { sayRec.stop(); return; }
+  try {
+    sayRec = new SAY_REC();
+  } catch (e) { heard.textContent = 'Speech recognition is not available here; type it instead.'; return; }
+  sayRec.lang = 'id-ID';
+  sayRec.interimResults = true;
+  sayRec.maxAlternatives = 1;
+  mic.textContent = '■ Stop';
+  heard.textContent = 'Listening…';
+  sayRec.onresult = e => {
+    const text = [...e.results].map(r => r[0].transcript).join(' ');
+    document.getElementById('sayIn').value = text;
+    heard.textContent = '';
+  };
+  sayRec.onerror = e => {
+    heard.textContent = e.error === 'not-allowed'
+      ? 'Microphone blocked; type it instead.' : 'Didn\u2019t catch that: try again or type it.';
+  };
+  sayRec.onend = () => {
+    sayRec = null;
+    const m = document.getElementById('sayMic');
+    if (m) m.textContent = '🎙 Speak';
+  };
+  sayRec.start();
+}
+function sayReveal() {
+  if (sayRec) { try { sayRec.stop(); } catch (e) {} }
+  const said = (document.getElementById('sayIn') || {}).value || '';
+  const box = document.getElementById('sayCmp');
+  if (said.trim()) {
+    const r = sayCompare(said, current.answer);
+    const words = r.modelMarks.map(x =>
+      `<span class="${x.ok ? 'sOk' : 'sMiss'}">${escapeHtml(x.w)}</span>`).join(' ');
+    const verdict = r.off === 0 ? 'Matches ✓' : r.off === 1 ? 'Close: one word off' : `${r.off} words off`;
+    box.innerHTML = `<div class="sayVerdict g${r.grade}">${verdict}</div>` +
+      `<div class="sayMine">You: ${escapeHtml(said)}</div>` +
+      `<div class="sayWords">${words}</div>` +
+      (r.extra.length ? `<div class="sayExtra">Not in the model: ${r.extra.map(escapeHtml).join(', ')}</div>` : '');
+    const btn = document.getElementById('btn' + r.grade);
+    if (btn) btn.classList.add('suggested');
+  }
+  if (current.sentenceSrc) {
+    if (sayAudio) sayAudio.pause();
+    sayAudio = new Audio(current.sentenceSrc);
+    sayAudio.play().catch(() => {});
+  }
 }
 
 function renderProgress() {
@@ -330,7 +425,9 @@ function renderProgress() {
 }
 
 function reveal() {
+  if (revealed) return;
   revealed = true;
+  if (current && current.kind === 'say') sayReveal();
   document.getElementById('revealBox').classList.add('shown');
   rateRow.hidden = false;
   const labels = fsrsPreviewLabels(stateFor(current), Date.now());
@@ -475,6 +572,8 @@ document.getElementById('undoBtn').addEventListener('click', undoLast);
 document.addEventListener('pointerdown', () => { userInteracted = true; }, { capture: true });
 document.addEventListener('keydown', (e) => {
   userInteracted = true;
+  // Typing a say-it answer: letters are letters, not shortcuts.
+  if (e.target && e.target.tagName === 'INPUT') return;
   if (e.key === 'p') { playLine(); return; }
   if (e.key === 'z') { undoLast(); return; }
   if (e.key === ' ' && current && !revealed) { e.preventDefault(); reveal(); return; }
@@ -527,9 +626,11 @@ def main():
     blank_items = build_blank_items(vocab)
     sentence_items = build_sentence_items(convos)
     listening_items = build_listening_items(sentence_items)
-    quiz_items = word_items + blank_items + sentence_items + listening_items
+    say_items = build_say_items(flash)
+    quiz_items = word_items + blank_items + sentence_items + listening_items + say_items
     html = (
         PAGE.replace("__SRS_JS__", SRS_JS)
+        .replace("__SAY_JS__", say_js())
         .replace("__SYNC_JS__", SYNC_JS)
         .replace("__STICKY_RATE_CSS__", STICKY_RATE_CSS)
         .replace("__PWA_META__", PWA_META_TAGS)
@@ -538,7 +639,8 @@ def main():
         .replace("__QUIZ__", json.dumps(quiz_items, ensure_ascii=False))
     )
     OUT.write_text(html, encoding="utf-8")
-    print(f"wrote {OUT}: {len(flash)} flashcards + {len(quiz_items)} quiz items in the mixed pool")
+    print(f"wrote {OUT}: {len(flash)} flashcards + {len(quiz_items)} quiz items in the mixed pool "
+          f"({len(say_items)} say-it)")
 
 
 if __name__ == "__main__":

@@ -787,3 +787,30 @@ suite('a second way to say it waits until the first is learned', () => {
   eq(srsHeldBack({ front: 'x', after: 'y' }, () => null), true, 'held when the first word has no state');
   eq(srsHeldBack({ front: 'x' }, () => null), false, 'a word with no synonym group is never held');
 });
+
+// ---- Say it ----------------------------------------------------------------
+
+suite('say it: spoken and formal forms count as the same word', () => {
+  deepEq(sayWords('Saya nggak mau, udah!'), sayWords('saya tidak mau sudah'), 'nggak = tidak, udah = sudah, punctuation ignored');
+  deepEq(sayWords('Saya makan dulu, lalu tidur.'), sayWords('saya makan dulu terus tidur'), 'same-meaning group: lalu = terus');
+  deepEq(sayWords('makan dulu, habis itu tidur'), sayWords('makan dulu terus tidur'), 'a two-word form (habis itu) matches as one word');
+  deepEq(sayWords('Saya punya 2 anak'), ['saya', 'punya', 'dua', 'anak'], 'recogniser digits become number words');
+  deepEq(sayWords('Jalan-jalan, yuk'), ['jalan-jalan', 'yuk'], 'hyphenated words stay whole');
+});
+
+suite('say it: comparing an answer with the model', () => {
+  const model = 'Saya makan dulu, terus tidur.';
+  let r = sayCompare('saya makan dulu terus tidur', model);
+  eq(r.off, 0, 'exact answer: nothing off'); eq(r.grade, 3, 'suggests Good');
+  r = sayCompare('aku makan dulu, lalu tidur', model);
+  eq(r.off, 0, 'aku/saya and lalu/terus still a match');
+  r = sayCompare('saya makan terus tidur', model);
+  eq(r.off, 1, 'one word left out'); eq(r.grade, 2, 'suggests Hard');
+  deepEq(r.modelMarks.filter(x => !x.ok).map(x => x.w), ['dulu'], 'marks the missing word');
+  r = sayCompare('saya minum dulu terus tidur', model);
+  eq(r.off, 1, 'one wrong word counts as one off, not two');
+  deepEq(r.extra, ['minum'], 'and lists what you said instead');
+  r = sayCompare('tidur', model);
+  eq(r.grade, 1, 'mostly missing: suggests Again');
+  eq(sayCompare('', model).off, 5, 'nothing said: everything missing');
+});

@@ -260,6 +260,12 @@ following it in a full sentence.
   scenes, so the card's own word is the only new one; `scripts/check_examples.py` checks that, and
   `tests/run_tests.py` runs it. After editing a scene or a sentence, run the checker, then
   `python3 scripts/build_tts.py --words` for the new sentences' audio.
+- **Say it (Study).** Once a scene word is learned (stability 3+ days), Study adds a *Say it* card for it: the
+  English of its example sentence, which you say aloud, type, or speak into the mic (Indonesian speech
+  recognition where the browser has it). Reveal plays the model sentence and compares word by word, counting
+  spoken and formal forms (nggak/tidak, aja/saja) and same-meaning words (terus/lalu) as matches, then
+  suggests a rating; you still pick it. Built by `scripts/_say.py` from the scene cards, so every word in the
+  sentence is one you already know.
 - **`flashcards.html`** (`scripts/build_flashcards.py`) — flips through every `vocab/*.tsv` deck. The category
   filter is a row of **toggle chips**: tap one to drill into a category, tap several to study their union (a
   cross-tagged card like `manis` — `emotion,adjective` — shows up under either, counted once), tap them off for
