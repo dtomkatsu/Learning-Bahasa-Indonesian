@@ -814,3 +814,23 @@ suite('say it: comparing an answer with the model', () => {
   eq(r.grade, 1, 'mostly missing: suggests Again');
   eq(sayCompare('', model).off, 5, 'nothing said: everything missing');
 });
+
+suite('say it, hands-free: one utterance is an attempt, a command or "don\'t know"', () => {
+  const model = 'Saya makan dulu, terus tidur.';
+  eq(sayClassify([], model).kind, 'silent', 'nothing heard');
+  eq(sayClassify(['', '  '], model).kind, 'silent', 'only blanks heard');
+  let r = sayClassify(['aku makan dulu lalu tidur'], model);
+  eq(r.kind, 'compared', 'a sentence is an attempt'); eq(r.grade, 3, 'and a match is Good');
+  r = sayClassify(['saya makan tidur', 'saya makan dulu terus tidur'], model);
+  eq(r.grade, 3, 'of several recognizer guesses, the closest one is scored');
+  eq(r.said, 'saya makan dulu terus tidur', 'and reported as what was heard');
+  deepEq(sayClassify(['nggak tahu'], model), { kind: 'grade', grade: 1 }, 'nggak tahu = don\'t know = Again');
+  deepEq(sayClassify(["I don't know"], model), { kind: 'grade', grade: 1 }, 'English don\'t know too');
+  eq(sayClassify(['ulang'], model).cmd, 'repeat', 'ulang repeats');
+  eq(sayClassify(['Lewat.'], model).cmd, 'skip', 'lewat skips');
+  eq(sayClassify(['berhenti'], model).cmd, 'stop', 'berhenti stops');
+  eq(sayClassify(['go back'], model).cmd, 'undo', 'English commands still work');
+  eq(sayClassify(['actually right'], model).cmd, 'override-right', 'actually right regrades the one before');
+  eq(sayClassify(['saya kembali'], model).kind, 'compared', 'a command word inside a sentence is part of the attempt');
+  eq(sayClassify(['Saya tidak tahu.'], 'Saya tidak tahu.').grade, 3, 'saying a sentence that IS "saya tidak tahu" is right, not don\'t know');
+});

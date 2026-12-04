@@ -141,6 +141,45 @@ function sayCompare(said, model) {
   const off = Math.max(missing, extra.length);
   return { modelMarks, extra, missing, off, grade: off === 0 ? 3 : off === 1 ? 2 : 1 };
 }
+
+// The hands-free drill (voice.html) hears Indonesian with no tap, so one
+// utterance has to be told apart: an attempt at the sentence, "I don't know",
+// or a control word. Control words only count as the whole utterance ("ulang",
+// not "saya ulang"), in Indonesian or English, because the recognizer is set
+// to Indonesian and the sentences themselves use words like kembali.
+const SAY_CONTROL = [
+  ['dontknow', ['tidak tahu', 'saya tidak tahu', 'lupa', 'saya lupa', 'entah', 'tidak ingat',
+    'don t know', 'dont know', 'i don t know', 'i dont know', 'no idea']],
+  ['override-right', ['actually right', 'that was right', 'mark it right', 'tadi benar', 'sebenarnya benar']],
+  ['override-wrong', ['actually wrong', 'that was wrong', 'mark it wrong', 'tadi salah', 'sebenarnya salah']],
+  ['stop', ['stop', 'pause', 'stop listening', 'berhenti']],
+  ['undo', ['go back', 'back', 'undo', 'kembali', 'mundur']],
+  ['repeat', ['repeat', 'ulang', 'ulangi', 'sekali lagi', 'say it again', 'apa', 'pardon', 'sorry']],
+  ['skip', ['skip', 'next', 'lewat', 'lewati', 'lanjut']],
+];
+// Returns {kind:'silent'} | {kind:'command', cmd} | {kind:'grade', grade:1}
+// | {kind:'compared', said, ...sayCompare}. Of several recognizer guesses,
+// the one closest to the model is the one compared.
+function sayClassify(alts, model) {
+  alts = (alts || []).map(a => String(a || '').trim()).filter(Boolean);
+  if (!alts.length) return { kind: 'silent' };
+  const modelKey = sayWords(model).join(' ');
+  const flat = s => String(s).toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  for (const a of alts) {
+    if (sayWords(a).join(' ') === modelKey) break;     // said the sentence itself
+    const keys = [flat(a), sayWords(a).join(' ')];
+    for (const [cmd, phrases] of SAY_CONTROL) {
+      if (!phrases.some(p => keys.includes(p))) continue;
+      return cmd === 'dontknow' ? { kind: 'grade', grade: 1 } : { kind: 'command', cmd };
+    }
+  }
+  let best = null;
+  for (const a of alts) {
+    const r = sayCompare(a, model);
+    if (!best || r.off < best.off) best = Object.assign({ kind: 'compared', said: a }, r);
+  }
+  return best;
+}
 """
 
 

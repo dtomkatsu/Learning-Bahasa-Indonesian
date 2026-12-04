@@ -28,6 +28,7 @@ from _srs_js import SRS_JS
 from _sync_js import SYNC_JS
 from _tts_js import TTS_JS
 from _voice_js import VOICE_JS
+from _say import build_say_items, say_js
 from _pwa_meta import PWA_META_TAGS, PWA_SW_JS
 from build_flashcards import load_decks
 
@@ -65,6 +66,9 @@ __PWA_META__
   @keyframes pulse { 50% { opacity:0.25; } }
   .front { font-size:2rem; font-weight:600; margin:18px 0 6px; min-height:2.4rem; overflow-wrap:anywhere; }
   .answer { font-size:1.05rem; color:var(--muted); min-height:1.5rem; }
+  .front.sentence { font-size:1.35rem; line-height:1.35; }
+  .answer .sOk { color:var(--good); } .answer .sMiss { color:var(--again); text-decoration:underline; }
+  .answer .sExtra { display:block; font-size:0.85rem; margin-top:4px; }
   .heard { margin-top:16px; font-size:0.9rem; color:var(--muted); min-height:1.3rem; font-style:italic; }
   .verdict { margin-top:8px; font-weight:600; min-height:1.4rem; }
   .verdict.g1 { color:var(--again); } .verdict.g2 { color:var(--hard); }
@@ -120,6 +124,10 @@ __PWA_META__
     <label>Mode <select id="modeSel">
       <option value="normal">Due and new words</option>
       <option value="refresh">Refresh: old words, weakest first</option></select></label>
+    <label>Say it sentences <select id="saySel">
+      <option value="mix">Mix in</option>
+      <option value="off">Words only</option>
+      <option value="only">Say it only</option></select></label>
     <label>New words per session <select id="newSel">
       <option value="0">0 — reviews only</option><option value="5">5</option>
       <option value="10">10</option><option value="20">20</option></select></label>
@@ -136,6 +144,12 @@ __PWA_META__
     <b>good</b>, <b>easy</b>, <b>hard</b>, or <b>don&rsquo;t know</b>. Either way you hear the
     answer before the next word. If it can&rsquo;t tell, it reads the answer and asks
     <b>right or wrong?</b></p>
+    <p><b>Say it.</b> Once you&rsquo;ve learned a word, its sentence comes up too: you hear it in
+    English (&ldquo;I&rsquo;ll eat first, then sleep.&rdquo;) and say it in Indonesian. It listens in
+    Indonesian, scores you word by word (nggak = tidak, terus = lalu), then plays the sentence:
+    &ldquo;Yes&rdquo; is Good, &ldquo;Close&rdquo; (one word off) is Hard, &ldquo;Not quite&rdquo; is Again.
+    Say <b>tidak tahu</b> if you don&rsquo;t know it; <b>ulang</b>, <b>lewat</b>, <b>berhenti</b> work
+    as well as the English. Same schedule as Say it in Study.</p>
     <p>Graded you wrong when you were right (or the reverse)? Say <b>actually right</b> or
     <b>actually wrong</b> during the next word and it changes that grade.</p>
     <p>Any time: <b>repeat</b>, <b>skip</b>, <b>stop</b>, or <b>go back</b> to return to the word before (its grade is taken back so you can answer it again). Two silences in a row
@@ -161,14 +175,24 @@ __SRS_JS__
 __SYNC_JS__
 __TTS_JS__
 __VOICE_JS__
+__SAY_JS__
 __PWA_SW__
 const BUILTIN_DECK = __DATA__;
+const BUILTIN_SAY = __SAY_DATA__;
 const SRS_KEY = 'bahasa:flashcards:fsrs:v1';
+const QUIZ_SRS_KEY = 'bahasa:quiz:fsrs:v1';
 const PREFS_KEY = 'bahasa:voice:prefs:v1';
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 
 let srs = srsLoadMigrated(SRS_KEY, '');
+// Say it sentences are scheduled where Study keeps them: the quiz store,
+// under 'say::<front>', so one sentence has one schedule on both pages.
+let qsrs = srsLoadMigrated(QUIZ_SRS_KEY, 'blank::');
 const $ = id => document.getElementById(id);
+const isSay = d => d.kind === 'say';
+const stateOf = d => (isSay(d) ? qsrs[d.id] : srs[d.front]);
+const idOf = d => (isSay(d) ? d.id : d.front);
+const labelOf = d => (isSay(d) ? d.prompt : d.front.split(' / ')[0]);
 
 // Same deck as flashcards.html: built-ins minus removed, plus custom cards.
 function computeDeck() {
@@ -183,7 +207,7 @@ function computeDeck() {
 }
 let DECK = computeDeck();
 
-const prefs = Object.assign({ tag: '', newPer: 5, waitMs: 8000, engine: '', mode: 'normal' }, srsLoad(PREFS_KEY));
+const prefs = Object.assign({ tag: '', newPer: 5, waitMs: 8000, engine: '', mode: 'normal', say: 'mix' }, srsLoad(PREFS_KEY));
 function savePrefs() { srsSave(PREFS_KEY, prefs); }
 
 function renderTagSel() {
@@ -202,9 +226,11 @@ $('waitSel').onchange = e => { prefs.waitMs = Number(e.target.value); savePrefs(
 $('engineSel').onchange = e => { prefs.engine = e.target.value; savePrefs(); };
 $('modeSel').value = prefs.mode;
 $('modeSel').onchange = e => { prefs.mode = e.target.value; savePrefs(); renderStats(); };
+$('saySel').value = prefs.say;
+$('saySel').onchange = e => { prefs.say = e.target.value; savePrefs(); renderStats(); };
 
 function setSyncState() {}
-syncRemoteAutoPull(() => { srs = srsLoadMigrated(SRS_KEY, ''); DECK = computeDeck(); renderTagSel(); renderStats(); }, setSyncState);
+syncRemoteAutoPull(() => { srs = srsLoadMigrated(SRS_KEY, ''); qsrs = srsLoadMigrated(QUIZ_SRS_KEY, 'blank::'); DECK = computeDeck(); renderTagSel(); renderStats(); }, setSyncState);
 
 // ---- Diagnostic log --------------------------------------------------------
 // Temporary. "The first word works, the second doesn't" only happens on the
@@ -265,30 +291,41 @@ let upNext = [];           // cards to show before drawing: "go back" puts them 
 let history = [];          // cards finished this session, newest last: {card, rated}
 const HISTORY_CAP = 30;
 
+// Say it needs a recognizer that understands Indonesian (Safari's or
+// Chrome's); the on-phone engine is English-only, so without one the drill
+// is words only.
+function sayOn() { return !!SR && prefs.say !== 'off'; }
 function pool() {
-  return DECK.filter(d => !prefs.tag || d.tags.includes(prefs.tag));
+  const fronts = new Set(DECK.map(d => d.front));
+  const words = prefs.say === 'only' && sayOn() ? [] : DECK;
+  const says = sayOn() ? BUILTIN_SAY.filter(d => fronts.has(d.after)) : [];
+  return words.concat(says).filter(d => !prefs.tag || d.tags.includes(prefs.tag));
+}
+// New items you can start now: a sentence waits until its word is learned.
+function freshOf(p) {
+  return p.filter(d => !stateOf(d) && !(isSay(d) && srsHeldBack(d, stateOf)));
 }
 function pickNext() {
   if (upNext.length) return upNext.shift();
   const p = pool();
   if (prefs.mode === 'refresh') {
-    return srsPickFirstAvoiding(srsWeakestOrder(p, d => srs[d.front], d => d.front), srsWordKeys);
+    return srsPickFirstAvoiding(srsWeakestOrder(p, stateOf, idOf), srsWordKeys);
   }
-  const reviews = p.filter(d => srs[d.front] && srsIsDue(srs[d.front]));
+  const reviews = p.filter(d => stateOf(d) && srsIsDue(stateOf(d)));
   let due = reviews;
-  if (!due.length && newShown < prefs.newPer) due = p.filter(d => !srs[d.front]);
+  if (!due.length && newShown < prefs.newPer) due = freshOf(p);
   if (!due.length) return null;
-  return srsPickInOrder(due, srsWordKeys, d => srs[d.front], d => d.front);
+  return srsPickInOrder(due, srsWordKeys, stateOf, idOf);
 }
 
 function renderStats() {
   const p = pool();
-  const due = p.filter(d => srs[d.front] && srsIsDue(srs[d.front])).length;
-  const fresh = p.filter(d => !srs[d.front]).length;
+  const due = p.filter(d => stateOf(d) && srsIsDue(stateOf(d))).length;
+  const fresh = freshOf(p).length;
   const s = session.done
     ? `This session: ${session.done} reviewed, ${session.right} right. `
     : '';
-  const weak = srsWeakestOrder(p, d => srs[d.front], d => d.front).length;
+  const weak = srsWeakestOrder(p, stateOf, idOf).length;
   $('stats').textContent = prefs.mode === 'refresh'
     ? `${s}${weak} old words to refresh`
     : `${s}${due} due · ${fresh} new available`;
@@ -301,8 +338,12 @@ function show(phase, opts) {
   ph.textContent = phase;
   ph.classList.toggle('listening', !!opts.listening);
   $('lockPhase').textContent = phase;
-  if ('front' in opts) { $('front').textContent = opts.front; $('lockFront').textContent = opts.front; }
+  if ('front' in opts) {
+    $('front').textContent = opts.front; $('lockFront').textContent = opts.front;
+    $('front').classList.toggle('sentence', !!opts.sentence);
+  }
   if ('answer' in opts) $('answer').textContent = opts.answer;
+  if ('answerHtml' in opts) $('answer').innerHTML = opts.answerHtml;
   if ('heard' in opts) $('heard').textContent = opts.heard ? '“' + opts.heard + '”' : '';
   if ('verdict' in opts) {
     $('verdict').textContent = opts.verdict || '';
@@ -387,7 +428,8 @@ function sayEn(text) {
 // Indonesian voice instead, rather than waiting forever on the second word.
 const STALL_MS = 1500;
 const CLIP_CAP_MS = 6000;
-function playClipWatched(src) {
+function playClipWatched(src, capMs) {
+  capMs = capMs || CLIP_CAP_MS;
   return new Promise(resolve => {
     let done = false, lastPos = -1, lastMove = Date.now();
     const t0 = Date.now();
@@ -396,7 +438,7 @@ function playClipWatched(src) {
       const pos = ttsClipAudio ? ttsClipAudio.currentTime : 0;
       if (pos !== lastPos) { lastPos = pos; lastMove = Date.now(); }
       if (Date.now() - lastMove > STALL_MS) fin('stalled');
-      else if (Date.now() - t0 > CLIP_CAP_MS) fin('timeout');
+      else if (Date.now() - t0 > capMs) fin('timeout');
     }, 250);
     ttsPlayClip(src).then(ok => fin(ok ? 'end' : 'failed'));
   });
@@ -461,8 +503,15 @@ function trackClose(r) {
 }
 function recSettled() { return recClosed; }
 
-function listen(ms) {
-  if (useWhisper()) return whisperListen(ms);
+// opts.lang: the recognizer's language (Say it listens in Indonesian, which
+// the on-phone engine can't, so it always uses Safari's/Chrome's); opts.gap:
+// how long a pause ends the answer (a sentence has thinking pauses in it).
+let sayMicConflict = false;
+function listen(ms, opts) {
+  opts = opts || {};
+  const lang = opts.lang || 'en-US';
+  const gap = opts.gap || SPEECH_GAP_MS;
+  if (useWhisper() && lang === 'en-US') return whisperListen(ms);
   return new Promise(resolve => {
     if (!SR) { resolve([]); return; }
     let alts = [];
@@ -493,7 +542,7 @@ function listen(ms) {
       r.onstart = () => vlog('rec.start', r.__n);
       r.onaudiostart = () => vlog('rec.audiostart', r.__n);
       r.onspeechstart = () => vlog('rec.speechstart', r.__n);
-      r.lang = 'en-US';
+      r.lang = lang;
       r.interimResults = true;
       r.maxAlternatives = 3;
       r.continuous = true;
@@ -512,12 +561,17 @@ function listen(ms) {
         if (!next.length) return;
         alts = next;
         lastSpeech = Date.now();
-        deadline = Math.max(deadline, lastSpeech + SPEECH_GAP_MS);
+        deadline = Math.max(deadline, lastSpeech + gap);
         show('Heard', { listening: true, heard: alts[0] });
       };
       r.onerror = e => {
         vlog('rec.error', r.__n + ' ' + e.error);
-        if (e.error === 'not-allowed' || e.error === 'service-not-allowed' || e.error === 'audio-capture') {
+        if (e.error === 'audio-capture' && lang !== 'en-US' && W.stream) {
+          // The on-phone engine's open mic may keep Safari's recognizer from
+          // getting one. Not a blocked mic: the drill switches engines.
+          sayMicConflict = true;
+          finish('conflict');
+        } else if (e.error === 'not-allowed' || e.error === 'service-not-allowed' || e.error === 'audio-capture') {
           fatalMic = e.error;
           finish('fatal');
         }
@@ -535,10 +589,10 @@ function listen(ms) {
     };
     const tick = setInterval(() => {
       const now = Date.now();
-      if (lastSpeech && now - lastSpeech > SPEECH_GAP_MS) finish('gap');
+      if (lastSpeech && now - lastSpeech > gap) finish('gap');
       else if (now > deadline) finish('deadline');
     }, 100);
-    vlog('listen', ms);
+    vlog('listen', ms + ' ' + lang);
     listenCancel = () => finish('cancelled');
     open();
   });
@@ -679,7 +733,7 @@ function whisperMicStart() {
     W.proc = W.ctx.createScriptProcessor(2048, 1, 1);
     const mute = W.ctx.createGain(); mute.gain.value = 0;
     src.connect(W.proc); W.proc.connect(mute); mute.connect(W.ctx.destination);
-    W.proc.onaudioprocess = e => whisperFrame(new Float32Array(e.inputBuffer.getChannelData(0)));
+    W.proc.onaudioprocess = e => { W.lastFrame = Date.now(); whisperFrame(new Float32Array(e.inputBuffer.getChannelData(0))); };
     vlog('whisper.mic', W.ctx.sampleRate);
   }));
 }
@@ -764,13 +818,17 @@ function stopListening() {
 // ---- Rating ----------------------------------------------------------------
 const GRADE_NAME = { 1: 'Again', 2: 'Hard', 3: 'Good', 4: 'Easy' };
 
+function setStateOf(card, st) {
+  const store = isSay(card) ? qsrs : srs;
+  if (st) store[idOf(card)] = st; else delete store[idOf(card)];
+  srsSave(isSay(card) ? QUIZ_SRS_KEY : SRS_KEY, store);
+}
 function rate(card, grade) {
-  const isNew = !srs[card.front];
+  const isNew = !stateOf(card);
   if (isNew) newShown++;
-  const ts = srsLogReview('flash', grade, isNew, card.front);
-  srsPushUndo({ card, front: card.front, prev: srs[card.front] || null, ts, isNew, grade });
-  srs[card.front] = fsrsNextState(srs[card.front], grade, Date.now());
-  srsSave(SRS_KEY, srs);
+  const ts = srsLogReview(isSay(card) ? 'say' : 'flash', grade, isNew, idOf(card));
+  srsPushUndo({ card, front: idOf(card), prev: stateOf(card) || null, ts, isNew, grade });
+  setStateOf(card, fsrsNextState(stateOf(card), grade, Date.now()));
   syncRemoteQueuePush(setSyncState);
   session.done++;
   if (grade >= 3) session.right++;
@@ -780,9 +838,7 @@ function rate(card, grade) {
 function undoLast() {
   const u = srsPopUndo();
   if (!u) return null;
-  const restored = srsRestoreState(u.prev);
-  if (restored) srs[u.front] = restored; else delete srs[u.front];
-  srsSave(SRS_KEY, srs);
+  setStateOf(u.card, srsRestoreState(u.prev));
   srsUnlogReview(u.ts);
   syncRemoteQueuePush(setSyncState);
   session.done = Math.max(0, session.done - 1);
@@ -831,6 +887,7 @@ function guard(id) { if (id !== runId || !running) throw new Cancelled(); }
 // Plays the card, listens, and returns what the answer window decided:
 // a grade, or a control word for the loop to act on.
 async function drillCard(id, card) {
+  if (isSay(card)) return drillSay(id, card);
   let silences = 0;
   let repeats = 0;
   for (;;) {
@@ -891,6 +948,86 @@ async function drillCard(id, card) {
       if (c.kind === 'command') return { cmd: c.cmd };
     }
     return { cmd: 'skip' };
+  }
+}
+
+// ---- Say it: English sentence out, Indonesian sentence in -------------------
+const SAY_GAP_MS = 1800;
+const SAY_GRADE_PHRASE = { 3: VOICE_PHRASES.yes, 2: VOICE_PHRASES.close, 1: VOICE_PHRASES.notQuite };
+const SAY_VERDICT = { 3: 'Right — Good', 2: 'One word off — Hard', 1: 'Not quite — Again' };
+
+const sayEsc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// The model's words, green where you had them and underlined where you
+// didn't, then the sentence as written.
+function sayAnswerHtml(r, card) {
+  const esc = sayEsc;
+  return (r.kind !== 'compared' ? '' : r.modelMarks.map(m => `<span class="${m.ok ? 'sOk' : 'sMiss'}">${esc(m.w)}</span>`).join(' ') +
+    (r.extra.length ? `<span class="sExtra">not in it: ${r.extra.map(esc).join(', ')}</span>` : '')) +
+    `<span class="sExtra">${esc(card.answer)}</span>`;
+}
+
+async function playSentence(card) {
+  if (card.sentenceSrc && ttsHasClip(card.sentenceSrc)) {
+    const why = await playClipWatched(card.sentenceSrc, 15000);
+    vlog('say.sentence', why);
+    if (why === 'end') return;
+    ttsStopClip();
+  }
+  if (ttsVoice) await Promise.race([ttsSpeak(card.answer, 0.9), pause(8000)]);
+}
+
+// Safari's recognizer and the on-phone engine's open mic may not share the
+// microphone. After a sentence, check the on-phone mic still delivers sound;
+// if it doesn't, or the recognizer couldn't get the mic at all, drop to
+// Safari's recognizer for the rest of the session (it does English too).
+async function sayCheckMic() {
+  if (engine !== 'whisper' || !W.stream) return;
+  await pause(400);
+  if (!sayMicConflict && Date.now() - (W.lastFrame || 0) < 1000) return;
+  vlog('say.micLost', sayMicConflict ? 'conflict' : 'no frames');
+  whisperMicStop();
+  engine = 'safari';
+}
+
+async function drillSay(id, card) {
+  let silences = 0, repeats = 0;
+  for (;;) {
+    show('Say it in Indonesian', { front: card.prompt, sentence: true, answer: '', heard: '', verdict: '' });
+    await sayEnParts([card.prompt]);
+    guard(id);
+    await pause(100);
+    guard(id);
+    show('Listening — say it in Indonesian', { listening: true });
+    const alts = await listen(prefs.waitMs + 6000, { lang: 'id-ID', gap: SAY_GAP_MS });
+    await Promise.race([recSettled(), pause(800)]);
+    guard(id);
+    if (fatalMic) return { cmd: 'mic' };
+    const conflict = sayMicConflict;
+    await sayCheckMic();
+    sayMicConflict = false;
+    guard(id);
+    if (conflict) continue;                 // same sentence, now with the mic free
+    const r = sayClassify(alts, card.answer);
+    vlog('say.decided', card.id + ' -> ' + r.kind + (r.grade ? ' ' + r.grade : '') + (r.cmd ? ' ' + r.cmd : '')
+      + ' ' + JSON.stringify(alts[0] || ''));
+    show(r.kind === 'silent' ? 'Didn’t catch that' : 'Heard', { heard: r.said || alts[0] || '' });
+    if (r.kind === 'silent') {
+      if (++silences >= 2) return { cmd: 'idle' };
+      continue;
+    }
+    if (r.kind === 'command') {
+      if (r.cmd === 'repeat' && repeats++ < 3) continue;
+      if (r.cmd === 'repeat') return { grade: 1 };
+      return { cmd: r.cmd };
+    }
+    const grade = r.grade;
+    show('Answer', { answerHtml: sayAnswerHtml(r, card),
+      verdict: r.kind === 'compared' ? SAY_VERDICT[grade] : 'Again', grade });
+    await sayEnParts([SAY_GRADE_PHRASE[grade]]);
+    guard(id);
+    await playSentence(card);
+    guard(id);
+    return { grade };
   }
 }
 
@@ -1064,7 +1201,7 @@ $('undoBtn').onclick = () => {
   if (!running && current && upNext[0] === current) upNext.shift();
   if (!goBack(cur || (running ? null : current))) return;
   if (running) { runId++; stopListening(); ttsStop(); run(); }
-  else show('Went back', { front: upNext[0].front.split(' / ')[0], answer: '', heard: '', verdict: '' });
+  else show('Went back', { front: labelOf(upNext[0]), sentence: isSay(upNext[0]), answer: '', heard: '', verdict: '' });
 };
 $('lockBtn').onclick = () => { if (running) setLocked(true); };
 
@@ -1121,6 +1258,7 @@ if (!SR) {
 # Only what the drill reads; the flashcard page's example sentences and
 # family-clip fields would triple the page for nothing.
 FIELDS = ("front", "back", "tags", "llSrc", "wordSrc", "rank", "after")
+SAY_FIELDS = ("id", "kind", "term", "prompt", "answer", "sentenceSrc", "tags", "rank", "after")
 
 # Extra accepted answers per card (synonyms the back doesn't spell out), and
 # the ElevenLabs recordings of the drill's English (build_voice_tts.py).
@@ -1138,8 +1276,10 @@ def _read_json(path):
 
 def main():
     alts = _read_json(ANSWERS)
+    cards = load_decks()
+    says = [{k: s[k] for k in SAY_FIELDS if k in s} for s in build_say_items(cards)]
     deck = []
-    for c in load_decks():
+    for c in cards:
         card = {k: c[k] for k in FIELDS if k in c}
         if alts.get(c["front"]):
             card["alt"] = alts[c["front"]]
@@ -1151,6 +1291,8 @@ def main():
         .replace("__SYNC_JS__", SYNC_JS)
         .replace("__TTS_JS__", TTS_JS)
         .replace("__VOICE_JS__", VOICE_JS)
+        .replace("__SAY_JS__", say_js())
+        .replace("__SAY_DATA__", json.dumps(says, ensure_ascii=False))
         .replace("__PWA_META__", PWA_META_TAGS)
         .replace("__PWA_SW__", PWA_SW_JS)
         .replace("__DATA__", json.dumps(deck, ensure_ascii=False))
@@ -1161,7 +1303,8 @@ def main():
     print(f"wrote {OUT} with {len(deck)} cards; {clips} with a recorded word clip, "
           f"{len(deck) - clips} use the device's Indonesian voice; "
           f"{sum(1 for c in deck if c.get('alt'))} with extra answers; "
-          f"{len(en)} English lines recorded")
+          f"{len(en)} English lines recorded; {len(says)} say-it sentences, "
+          f"{sum(1 for s in says if s['prompt'] in en)} with recorded English")
 
 
 if __name__ == "__main__":

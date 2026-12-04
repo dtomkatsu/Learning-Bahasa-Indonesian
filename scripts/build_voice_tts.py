@@ -39,6 +39,7 @@ import build_tts
 from build_tts import clip_name, synthesize, preflight, api_request, BlockedError
 from build_flashcards import load_decks
 from _voice_js import VOICE_JS
+from _say import build_say_items
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "audio" / "tts-en"
@@ -63,7 +64,8 @@ console.log(JSON.stringify([...out].filter(Boolean).sort()));
 
 def drill_texts():
     """Every English string voice.html can say, from its own code."""
-    backs = [c["back"] for c in load_decks()]
+    cards = load_decks()
+    backs = [c["back"] for c in cards]
     src = VOICE_JS + "\nconst __BACKS = " + json.dumps(backs, ensure_ascii=False) + ";\n" + TEXTS_JS
     with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as f:
         f.write(src)
@@ -72,7 +74,9 @@ def drill_texts():
         out = subprocess.run(["node", path], capture_output=True, text=True, check=True).stdout
     finally:
         Path(path).unlink(missing_ok=True)
-    return json.loads(out)
+    # Say it reads each scene sentence's English before you say it.
+    prompts = [i["prompt"] for i in build_say_items(cards)]
+    return sorted(set(json.loads(out)) | set(prompts))
 
 
 def list_voices(api_key):

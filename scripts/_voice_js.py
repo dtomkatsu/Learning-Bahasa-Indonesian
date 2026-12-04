@@ -155,6 +155,9 @@ const VOICE_PHRASES = {
   changedRight: 'Changed it to right.',
   changedWrong: 'Changed it to wrong.',
   nothingToChange: 'There\u2019s nothing to change yet.',
+  // Say it sentences: the verdict before the recorded Indonesian plays.
+  close: 'Close.',
+  notQuite: 'Not quite.',
 };
 
 function voiceHas(said, phrase) {
